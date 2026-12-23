@@ -59,7 +59,7 @@ Future<String> placeName(Position pos) async {
     final list=await placemarkFromCoordinates(pos.latitude,pos.longitude).timeout(const Duration(seconds:8));
     if (list.isEmpty) return 'Location name unavailable';
     final a=list.first; final parts=<String>[];
-    for(final s in [a.locality?.isNotEmpty==true?a.locality:a.subAdministrativeArea,a.administrativeArea,a.country]) { if(s!=null && s.isNotEmpty && !parts.contains(s)) parts.add(s); }
+    for(final s in [a.subLocality,a.locality,a.subAdministrativeArea,a.administrativeArea,a.country]) { if(s!=null && s.isNotEmpty && !parts.contains(s)) parts.add(s); }
     return parts.isEmpty?'Location name unavailable':parts.join(', ');
   } catch (_) { return 'Location name unavailable'; }
 }
