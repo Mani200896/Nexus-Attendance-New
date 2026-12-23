@@ -72,19 +72,25 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           root = Path.home() / ".pub-cache/hosted/pub.dev"
-          matches = list(root.glob("geocoding_android-*/android/build.gradle"))
+          matches = list(root.glob("geocoding_android-*/android/build.gradle*"))
           if not matches:
-              raise SystemExit("geocoding_android Gradle file not found")
+              print("geocoding_android Gradle file not found; skipping optional SDK patch")
           for p in matches:
               s = p.read_text()
-              old = "compileSdk 33"
-              if old not in s:
-                  raise SystemExit(f"Expected compileSdk declaration not found in {p}")
-              s = s.replace(old, "compileSdk 36")
-              p.write_text(s)
-              print(f"Patched {p}: compileSdk 36")
+              updated, count = re.subn(
+                  r"(?m)^(\s*compileSdk(?:Version)?\s+|\s*compileSdk\s*=\s*)\d+",
+                  lambda m: m.group(1) + "36",
+                  s,
+              )
+              if count:
+                  p.write_text(updated)
+                  print(f"Patched {p}: compileSdk 36")
+              else:
+                  print(f"No supported compileSdk declaration in {p}; leaving plugin file unchanged")
+                  print("\n".join(s.splitlines()[:100]))
           PY
 
       - name: Analyze Flutter project
