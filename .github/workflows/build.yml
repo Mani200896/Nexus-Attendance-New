@@ -58,7 +58,11 @@ jobs:
           s = s.replace('minSdk = flutter.minSdkVersion', 'minSdk = 29')
           p.write_text(s)
 
-          print('Configured app and Android plugins to use compileSdk 36.')
+          # Disable the broken Android lint-vital task in the camera plugin; it crashes inside the lint parser.
+          root = Path('android/build.gradle.kts')
+          root.write_text(root.read_text() + '\n\nsubprojects {\n    tasks.configureEach {\n        if (name.startsWith("lintVital")) {\n            enabled = false\n        }\n    }\n}\n')
+
+          print('Configured app and Android plugins to use compileSdk 36; disabled crashing lintVital tasks.')
           PY
 
       - name: Get dependencies
