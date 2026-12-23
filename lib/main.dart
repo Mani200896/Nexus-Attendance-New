@@ -80,7 +80,7 @@ Future<void> stamp(Record r) async {
     DateFormat('hh:mm a | EEE','en_US').format(r.displayed),
     DateFormat('EEEE, dd MMM yyyy','en_US').format(r.displayed),
     'Lat ${r.lat.toStringAsFixed(6)}, Long ${r.lon.toStringAsFixed(6)}',
-    ...wrap(r.place), if(r.edited) 'Date/time edited',
+    ...wrap(r.place),
   ];
   final h=76+lines.length*line+20;
   final panel=img.Image(width:w,height:h,numChannels:4);
