@@ -1,3 +1,4 @@
+
 name: Build Release APK
 
 on:
@@ -11,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,13 +33,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK 35
+      - name: Install Android SDK 36
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
           yes | sdkmanager --licenses
 
-      # Generate only Flutter's standard Android/Gradle scaffolding.
-      # App code and custom native files are already stored directly in this repo.
       - name: Generate Android project files
         run: |
           flutter create --platforms=android --android-language=kotlin --org com.nexus --project-name nexus_attendance .
@@ -52,10 +52,10 @@ jobs:
           s = p.read_text()
           s = s.replace('namespace = "com.nexus.nexus_attendance"', 'namespace = "com.nexus.attendance"')
           s = s.replace('applicationId = "com.nexus.nexus_attendance"', 'applicationId = "com.nexus.attendance"')
-          s = s.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 35')
+          s = s.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 36')
           s = s.replace('minSdk = flutter.minSdkVersion', 'minSdk = 29')
           p.write_text(s)
-          print('Configured namespace, application ID, compileSdk 35 and minSdk 29.')
+          print('Configured namespace, application ID, compileSdk 36 and minSdk 29.')
           PY
 
       - name: Get dependencies
