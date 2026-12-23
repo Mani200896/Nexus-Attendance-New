@@ -79,7 +79,6 @@ Future<void> stamp(Record r) async {
   final lines=<String>[
     DateFormat('hh:mm a | EEE','en_US').format(r.displayed),
     DateFormat('EEEE, dd MMM yyyy','en_US').format(r.displayed),
-    'Lat ${r.lat.toStringAsFixed(6)}, Long ${r.lon.toStringAsFixed(6)}',
     ...wrap(r.place),
   ];
   final h=76+lines.length*line+20;
@@ -174,14 +173,27 @@ class _PreviewState extends State<Preview> {
     if(date==null || !mounted)return;
     final t=await showTimePicker(context:context,initialTime:TimeOfDay.fromDateTime(r.displayed));
     if(t==null || !mounted)return;
-    final next=Record(id:r.id,raw:r.raw,stamped:r.stamped,place:r.place,lat:r.lat,lon:r.lon,captured:r.captured,displayed:DateTime(date.year,date.month,date.day,t.hour,t.minute),edited:true,uri:r.uri);
+    final locationController=TextEditingController(text:r.place);
+    final locationChanged=await showDialog<bool>(context:context,builder:(dialogContext)=>AlertDialog(
+      title:const Text('Edit location'),
+      content:TextField(controller:locationController,autofocus:true,maxLines:2,decoration:const InputDecoration(labelText:'Area / place name',hintText:'e.g. Muthiahpuram, Thoothukudi')),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Cancel')),
+        FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Save')),
+      ],
+    ));
+    if(locationChanged!=true || !mounted){locationController.dispose();return;}
+    final editedPlace=locationController.text.trim();
+    locationController.dispose();
+    if(editedPlace.isEmpty){message(context,'Location cannot be empty');return;}
+    final next=Record(id:r.id,raw:r.raw,stamped:r.stamped,place:editedPlace,lat:r.lat,lon:r.lon,captured:r.captured,displayed:DateTime(date.year,date.month,date.day,t.hour,t.minute),edited:true,uri:r.uri);
     setState(()=>busy=true);
     try {await stamp(next); r=next; await save();}catch(e){if(mounted)message(context,e);}finally{if(mounted)setState(()=>busy=false);}
   }
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.existing?'Attendance photo':'Photo preview')),body:Column(children:[Expanded(child:Center(child:InteractiveViewer(child:Image.file(File(r.stamped),key:ValueKey('${r.id}-${r.displayed}'),fit:BoxFit.contain)))),SafeArea(child:Padding(padding:const EdgeInsets.all(12),child:Column(children:[
     if(!saved) SizedBox(width:double.infinity,child:FilledButton(onPressed:busy?null:save,child:const Text('Save attendance'))),
     Row(children:[Expanded(child:FilledButton(onPressed:busy?null:()=>doShare(true),child:const Text('Share to WhatsApp'))),const SizedBox(width:8),Expanded(child:OutlinedButton(onPressed:busy?null:()=>doShare(false),child:const Text('Share')))]),
-    if(saved) TextButton.icon(onPressed:busy?null:edit,icon:const Icon(Icons.edit),label:const Text('Edit date and time')),
+    if(saved) TextButton.icon(onPressed:busy?null:edit,icon:const Icon(Icons.edit),label:const Text('Edit date, time & location')),
     if(saved && r.uri==null) TextButton(onPressed:busy?null:save,child:const Text('Retry gallery export')),
   ])))]));
 }
