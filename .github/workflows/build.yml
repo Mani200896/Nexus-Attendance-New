@@ -1,0 +1,74 @@
+name: Build Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.4'
+          cache: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      # Generate only Flutter's standard Android/Gradle scaffolding.
+      # App code and custom native files are already stored directly in this repo.
+      - name: Generate Android project files
+        run: |
+          flutter create --platforms=android --android-language=kotlin --org com.nexus --project-name nexus_attendance .
+          rm -rf android/app/src/main/kotlin
+          mkdir -p android/app/src/main/kotlin/com/nexus/attendance
+          cp android_overlay/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp android_overlay/app/src/main/kotlin/com/nexus/attendance/*.kt android/app/src/main/kotlin/com/nexus/attendance/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle.kts')
+          s = p.read_text()
+          s = s.replace('namespace = "com.nexus.nexus_attendance"', 'namespace = "com.nexus.attendance"')
+          s = s.replace('applicationId = "com.nexus.nexus_attendance"', 'applicationId = "com.nexus.attendance"')
+          s = s.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 35')
+          s = s.replace('minSdk = flutter.minSdkVersion', 'minSdk = 29')
+          p.write_text(s)
+          print('Configured namespace, application ID, compileSdk 35 and minSdk 29.')
+          PY
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexus-Attendance-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
