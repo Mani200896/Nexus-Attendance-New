@@ -41,6 +41,7 @@ jobs:
       - name: Generate Android project files
         run: |
           flutter create --platforms=android --android-language=kotlin --org com.nexus --project-name nexus_attendance .
+          rm -rf test analysis_options.yaml
           rm -rf android/app/src/main/kotlin
           mkdir -p android/app/src/main/kotlin/com/nexus/attendance
           cp android_overlay/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
