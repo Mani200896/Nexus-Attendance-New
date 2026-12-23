@@ -46,8 +46,10 @@ jobs:
           mkdir -p android/app/src/main/kotlin/com/nexus/attendance
           cp android_overlay/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp android_overlay/app/src/main/kotlin/com/nexus/attendance/*.kt android/app/src/main/kotlin/com/nexus/attendance/
+
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path('android/app/build.gradle.kts')
           s = p.read_text()
           s = s.replace('namespace = "com.nexus.nexus_attendance"', 'namespace = "com.nexus.attendance"')
@@ -55,7 +57,26 @@ jobs:
           s = s.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 36')
           s = s.replace('minSdk = flutter.minSdkVersion', 'minSdk = 29')
           p.write_text(s)
-          print('Configured namespace, application ID, compileSdk 36 and minSdk 29.')
+
+          root = Path('android/build.gradle.kts')
+          root_text = root.read_text()
+
+          root_text += """
+
+          subprojects {
+              afterEvaluate {
+                  if (extensions.findByName("android") != null) {
+                      extensions.configure<com.android.build.gradle.BaseExtension>("android") {
+                          compileSdkVersion(36)
+                      }
+                  }
+              }
+          }
+          """
+
+          root.write_text(root_text)
+
+          print('Configured app and Android plugins to use compileSdk 36.')
           PY
 
       - name: Get dependencies
