@@ -75,8 +75,8 @@ jobs:
               raise SystemExit("geocoding_android Gradle file not found")
           for p in matches:
               s = p.read_text()
-              s2, count = re.subn(r'compileSdkVersion\\s+33', 'compileSdkVersion 36', s)
-              s2, count2 = re.subn(r'compileSdkVersion\\s*=\\s*33', 'compileSdkVersion = 36', s2)
+              s2, count = re.subn(r'compileSdkVersion\s+33', 'compileSdkVersion 36', s)
+              s2, count2 = re.subn(r'compileSdkVersion\s*=\s*33', 'compileSdkVersion = 36', s2)
               p.write_text(s2)
               print(f"Patched {p}: {count + count2} replacement(s)")
           PY
