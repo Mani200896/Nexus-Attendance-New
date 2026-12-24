@@ -16,7 +16,7 @@ void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const NexusApp()
 class NexusApp extends StatelessWidget {
   const NexusApp({super.key});
   @override Widget build(BuildContext context) => MaterialApp(
-    title: 'Nexus Attendance', debugShowCheckedModeBanner: false,
+    title: 'GPS Map Camera', debugShowCheckedModeBanner: false,
     theme: ThemeData.dark(useMaterial3: true).copyWith(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green, brightness: Brightness.dark)),
     home: const Home());
 }
@@ -77,8 +77,8 @@ Future<void> stamp(Record r) async {
     if(row.isNotEmpty) out.add(row); return out;
   }
   final lines=<String>[
-    DateFormat('hh:mm a | EEE','en_US').format(r.displayed),
-    DateFormat('EEEE, dd MMM yyyy','en_US').format(r.displayed),
+    DateFormat('hh:mm a','en_US').format(r.displayed),
+    DateFormat('EEEE, dd/MM/yyyy','en_US').format(r.displayed),
     ...wrap(r.place),
   ];
   final h=76+lines.length*line+20;
@@ -86,7 +86,7 @@ Future<void> stamp(Record r) async {
   img.fill(panel,color:img.ColorRgba8(0,0,0,190));
   img.fillRect(panel,x1:0,y1:0,x2:w-1,y2:75,color:img.ColorRgba8(0,130,65,255));
   final white=img.ColorRgba8(255,255,255,255);
-  img.drawString(panel,'NEXUS HWP TUTICORIN',font:font,x:20,y:12,color:white);
+  img.drawString(panel,'GPS Map Camera',font:font,x:20,y:12,color:white);
   for(var i=0;i<lines.length;i++) { img.drawString(panel,lines[i],font:font,x:20,y:80+i*line,color:white); }
   final width=(photo.width*0.88).round(); final scaled=img.copyResize(panel,width:width);
   img.compositeImage(photo,scaled,dstX:12,dstY:photo.height-scaled.height-12);
@@ -116,7 +116,7 @@ class _HomeState extends State<Home> {
       await reload();
     }catch(e){if(mounted)message(context,e);}finally{if(mounted)setState(()=>busy=false);}
   }
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Nexus Attendance')),body:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('GPS Map Camera')),body:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     const Spacer(), const Icon(Icons.camera_alt_outlined,size:76),const SizedBox(height:24),
     FilledButton.icon(onPressed:busy?null:capture,icon:const Icon(Icons.camera_alt),label:const Padding(padding:EdgeInsets.all(18),child:Text('Take Attendance Photo',style:TextStyle(fontSize:19)))),
     const SizedBox(height:14),OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>History(records:records,onChanged:reload))),icon:const Icon(Icons.history),label:Text('History (${records.length})')),
