@@ -65,6 +65,37 @@ jobs:
           print('Configured app and Android plugins to use compileSdk 36; disabled crashing lintVital tasks.')
           PY
 
+      - name: Set GPS Map Camera branding
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text().replace('android:label="nexus_attendance"', 'android:label="GPS Map Camera"')
+          p.write_text(s)
+          for folder in Path('android/app/src/main/res').glob('mipmap-*'):
+              if not folder.is_dir(): continue
+              target = folder / 'ic_launcher.png'
+              if not target.exists(): continue
+              size = Image.open(target).size
+              im = Image.new('RGB', (512,512), '#f4f1ed')
+              d = ImageDraw.Draw(im)
+              for x in range(0,512,90):
+                  d.rectangle((x,0,x+3,512),fill='#d6d5d3')
+              for y in range(0,512,85):
+                  d.rectangle((0,y,512,y+3),fill='#d6d5d3')
+              d.polygon([(410,0),(445,0),(260,512),(220,512)],fill='#ffe66a')
+              d.rounded_rectangle((42,344,470,496),radius=30,fill='#151515')
+              d.rounded_rectangle((58,355,454,477),radius=15,fill='#e4e5df')
+              d.line((65,440,445,390),fill='#c7d9e9',width=18)
+              d.ellipse((113,19,399,300),fill='#d52d3b')
+              d.polygon([(115,173),(397,173),(273,391),(239,405)],fill='#d52d3b')
+              for rad,c in [(93,'#171c25'),(78,'#3c4758'),(63,'#101a2b'),(47,'#254a83'),(28,'#101723'),(13,'#9ec6df')]:
+                  d.ellipse((256-rad,158-rad,256+rad,158+rad),fill=c)
+              d.ellipse((230,113,250,133),fill='#d8e5f8')
+              im.resize(size,Image.Resampling.LANCZOS).save(target)
+          PY
+
       - name: Get dependencies
         run: flutter pub get
 
