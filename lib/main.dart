@@ -59,7 +59,7 @@ Future<String> placeName(Position pos) async {
     final list=await placemarkFromCoordinates(pos.latitude,pos.longitude).timeout(const Duration(seconds:8));
     if (list.isEmpty) return 'Location name unavailable';
     final a=list.first; final parts=<String>[];
-    for(final s in [a.subLocality,a.locality,a.subAdministrativeArea,a.administrativeArea,a.country]) { if(s!=null && s.isNotEmpty && !parts.contains(s)) parts.add(s); }
+    for(final s in [a.street,a.subLocality,a.locality,a.subAdministrativeArea,a.administrativeArea,a.postalCode,a.country]) { if(s!=null && s.isNotEmpty && !parts.contains(s)) parts.add(s); }
     return parts.isEmpty?'Location name unavailable':parts.join(', ');
   } catch (_) { return 'Location name unavailable'; }
 }
@@ -80,6 +80,7 @@ Future<void> stamp(Record r) async {
     DateFormat('hh:mm a','en_US').format(r.displayed),
     DateFormat('EEEE, dd/MM/yyyy','en_US').format(r.displayed),
     ...wrap(r.place),
+    'Lat ${r.lat.toStringAsFixed(6)}  Long ${r.lon.toStringAsFixed(6)}',
   ];
   final h=76+lines.length*line+20;
   final panel=img.Image(width:w,height:h,numChannels:4);
